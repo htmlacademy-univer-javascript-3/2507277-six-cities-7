@@ -1,5 +1,5 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { fetchOffer, OfferData, postReview } from './api-actions';
+import { fetchOffer, OfferData, postReview, toggleFavorite } from './api-actions';
 
 type OfferState = {
   offerData: OfferData | null;
@@ -40,6 +40,18 @@ export const offerReducer = createReducer(initialState, (builder) => {
     .addCase(postReview.fulfilled, (state, action) => {
       if (state.offerData?.offer.id === action.meta.arg.id) {
         state.offerData.reviews.unshift(action.payload);
+      }
+    })
+    .addCase(toggleFavorite.fulfilled, (state, action) => {
+      if (state.offerData) {
+        const { id, isFavorite } = action.payload;
+        if (state.offerData.offer.id === id) {
+          state.offerData.offer.isFavorite = isFavorite;
+        }
+        const nearbyOffer = state.offerData.nearbyOffers.find((offer) => offer.id === id);
+        if (nearbyOffer) {
+          nearbyOffer.isFavorite = isFavorite;
+        }
       }
     });
 });

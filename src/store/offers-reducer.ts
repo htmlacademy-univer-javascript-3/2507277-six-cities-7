@@ -2,7 +2,7 @@ import { createReducer } from '@reduxjs/toolkit';
 import { CityName } from '../const';
 import { Offer } from '../types/offer';
 import { changeCity, setOffers } from './action';
-import { fetchOffers } from './api-actions';
+import { fetchOffers, toggleFavorite } from './api-actions';
 
 type OffersState = {
   city: CityName;
@@ -37,5 +37,11 @@ export const offersReducer = createReducer(initialState, (builder) => {
     .addCase(fetchOffers.rejected, (state) => {
       state.isOffersLoading = false;
       state.hasOffersError = true;
+    })
+    .addCase(toggleFavorite.fulfilled, (state, action) => {
+      const offer = state.offers.find((item) => item.id === action.payload.id);
+      if (offer) {
+        offer.isFavorite = action.payload.isFavorite;
+      }
     });
 });

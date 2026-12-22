@@ -16,10 +16,10 @@ export const selectCityOffers = createSelector(
   (city, offers) => offers.filter((offer) => offer.city.name === city),
 );
 
-export const selectFavoriteOffers = createSelector(
-  [selectOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite),
-);
+export const selectFavoriteOffers = (state: RootState) => state.favorites.offers;
+export const selectFavoritesLoading = (state: RootState) => state.favorites.isLoading;
+export const selectFavoritesError = (state: RootState) => state.favorites.hasError;
+export const selectPendingFavoriteIds = (state: RootState) => state.favorites.pendingIds;
 
 export const selectFavoriteCount = createSelector(
   [selectFavoriteOffers],
