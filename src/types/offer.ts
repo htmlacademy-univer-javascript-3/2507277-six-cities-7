@@ -36,3 +36,10 @@ export type OfferDetails = Omit<Offer, 'previewImage'> & {
 };
 
 export type CardVariant = 'cities' | 'favorites' | 'near-places';
+
+export const OfferError = {
+  NotFound: 'not-found',
+  Network: 'network',
+} as const;
+
+export type OfferError = typeof OfferError[keyof typeof OfferError];

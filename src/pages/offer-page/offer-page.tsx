@@ -12,7 +12,8 @@ import FavoriteButton from '../../components/favorite-button/favorite-button';
 import { AppDispatch } from '../../store';
 import { fetchOffer, OfferData } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectOfferData, selectOfferError, selectOfferId } from '../../store/selectors';
-import { AuthorizationStatus } from '../../const';
+import { AppRoute, AuthorizationStatus, FULL_PERCENT, MAX_RATING } from '../../const';
+import { OfferError } from '../../types/offer';
 
 type OfferPageProps = {
   isAuthorized: boolean;
@@ -20,8 +21,13 @@ type OfferPageProps = {
 
 type OfferContentProps = OfferData & OfferPageProps;
 
+type LoadedOfferPageProps = OfferPageProps & { id: string };
+
+const MAX_NEARBY_OFFERS = 3;
+const MAX_IMAGES = 6;
+
 function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthorized }: OfferContentProps): JSX.Element {
-  const currentNearbyOffers = useMemo(() => nearbyOffers.slice(0, 3), [nearbyOffers]);
+  const currentNearbyOffers = useMemo(() => nearbyOffers.slice(0, MAX_NEARBY_OFFERS), [nearbyOffers]);
   const mapOffers = useMemo(() => [...currentNearbyOffers, offer], [currentNearbyOffers, offer]);
 
   return (
@@ -32,7 +38,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.slice(0, 6).map((image) => (
+              {offer.images.slice(0, MAX_IMAGES).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -54,7 +60,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+                  <span style={{ width: `${Math.round(offer.rating) * FULL_PERCENT / MAX_RATING}%` }}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{offer.rating}</span>
@@ -106,7 +112,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
   );
 }
 
-function LoadedOfferPage({ id, isAuthorized }: OfferPageProps & { id: string }): JSX.Element {
+function LoadedOfferPage({ id, isAuthorized }: LoadedOfferPageProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector(selectAuthorizationStatus);
   const loadedId = useSelector(selectOfferId);
@@ -125,8 +131,8 @@ function LoadedOfferPage({ id, isAuthorized }: OfferPageProps & { id: string }):
     return <Spinner />;
   }
 
-  if (error === 'not-found') {
-    return <Navigate to="/404" replace />;
+  if (error === OfferError.NotFound) {
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   if (!data) {

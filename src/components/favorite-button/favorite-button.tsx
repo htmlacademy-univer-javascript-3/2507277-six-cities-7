@@ -6,11 +6,18 @@ import { AppDispatch, RootState } from '../../store';
 import { toggleFavorite } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectFavoritesLoading, selectPendingFavoriteIds } from '../../store/selectors';
 
+type FavoriteButtonVariant = 'card' | 'offer';
+
 type FavoriteButtonProps = {
   id: string;
   isFavorite: boolean;
-  variant?: 'card' | 'offer';
+  variant?: FavoriteButtonVariant;
 };
+
+const BookmarkSize = {
+  Card: { width: 18, height: 19 },
+  Offer: { width: 31, height: 33 },
+} as const;
 
 function FavoriteButton({ id, isFavorite, variant = 'card' }: FavoriteButtonProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
@@ -20,9 +27,9 @@ function FavoriteButton({ id, isFavorite, variant = 'card' }: FavoriteButtonProp
   const isLoading = useSelector(selectFavoritesLoading);
   const [hasError, setHasError] = useState(false);
   const prefix = variant === 'card' ? 'place-card' : 'offer';
-  const size = variant === 'card' ? { width: 18, height: 19 } : { width: 31, height: 33 };
+  const size = variant === 'card' ? BookmarkSize.Card : BookmarkSize.Offer;
 
-  const handleClick = async () => {
+  const handleBookmarkClick = async () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
       navigate(AppRoute.Login);
       return;
@@ -43,7 +50,7 @@ function FavoriteButton({ id, isFavorite, variant = 'card' }: FavoriteButtonProp
         type="button"
         disabled={isPending || isLoading || authorizationStatus === AuthorizationStatus.Unknown}
         aria-pressed={isFavorite}
-        onClick={() => void handleClick()}
+        onClick={() => void handleBookmarkClick()}
       >
         <svg className={`${prefix}__bookmark-icon`} {...size}>
           <use xlinkHref="#icon-bookmark"></use>

@@ -1,25 +1,35 @@
 import { Fragment, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { MAX_RATING } from '../../const';
 import { AppDispatch } from '../../store';
 import { postReview } from '../../store/api-actions';
 
-const ratings = [
-  { value: 5, title: 'perfect' },
+type CommentFormProps = {
+  offerId: string;
+};
+
+const ReviewLength = {
+  Min: 50,
+  Max: 300,
+} as const;
+
+const RATINGS = [
+  { value: MAX_RATING, title: 'perfect' },
   { value: 4, title: 'good' },
   { value: 3, title: 'not bad' },
   { value: 2, title: 'badly' },
   { value: 1, title: 'terribly' },
 ];
 
-function CommentForm({ offerId }: { offerId: string }): JSX.Element {
+function CommentForm({ offerId }: CommentFormProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const [formData, setFormData] = useState({ rating: 0, comment: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasError, setHasError] = useState(false);
   const { rating, comment } = formData;
-  const isValid = rating > 0 && comment.trim().length >= 50 && comment.length <= 300;
+  const isValid = rating > 0 && comment.trim().length >= ReviewLength.Min && comment.length <= ReviewLength.Max;
 
-  const handleSubmit = async () => {
+  const handleFormSubmit = async () => {
     if (!isValid || isSubmitting) {
       return;
     }
@@ -38,12 +48,12 @@ function CommentForm({ offerId }: { offerId: string }): JSX.Element {
   return (
     <form className="reviews__form form" onSubmit={(event) => {
       event.preventDefault();
-      void handleSubmit();
+      void handleFormSubmit();
     }}
     >
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
-        {ratings.map((item) => (
+        {RATINGS.map((item) => (
           <Fragment key={item.value}>
             <input
               className="form__rating-input visually-hidden"
@@ -77,7 +87,7 @@ function CommentForm({ offerId }: { offerId: string }): JSX.Element {
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
+          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{ReviewLength.Min} characters</b>.
         </p>
         <button className="reviews__submit form__submit button" type="submit" disabled={!isValid || isSubmitting}>Submit</button>
       </div>

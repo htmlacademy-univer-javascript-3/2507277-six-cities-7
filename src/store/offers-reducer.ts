@@ -1,7 +1,7 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { CityName } from '../const';
+import { CITIES, CityName } from '../const';
 import { Offer } from '../types/offer';
-import { changeCity, setOffers } from './action';
+import { changeCity } from './action';
 import { fetchOffers, toggleFavorite } from './api-actions';
 
 type OffersState = {
@@ -11,20 +11,17 @@ type OffersState = {
   hasOffersError: boolean;
 };
 
-const initialState: OffersState = {
-  city: 'Paris',
+const INITIAL_STATE: OffersState = {
+  city: CITIES[0],
   offers: [],
   isOffersLoading: true,
   hasOffersError: false,
 };
 
-export const offersReducer = createReducer(initialState, (builder) => {
+export const offersReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;
-    })
-    .addCase(setOffers, (state, action) => {
-      state.offers = action.payload;
     })
     .addCase(fetchOffers.pending, (state) => {
       state.isOffersLoading = true;

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { generatePath, Link } from 'react-router-dom';
+import { AppRoute, FULL_PERCENT, MAX_RATING } from '../../const';
 import { CardVariant, Offer } from '../../types/offer';
 import FavoriteButton from '../favorite-button/favorite-button';
 
@@ -9,10 +10,15 @@ type PlaceCardProps = {
   onMouseLeave?: () => void;
 };
 
+const ImageSize = {
+  Favorite: { width: 150, height: 110 },
+  Default: { width: 260, height: 200 },
+} as const;
+
 function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.Element {
   const isFavorite = variant === 'favorites';
-  const imageSize = isFavorite ? { width: 150, height: 110 } : { width: 260, height: 200 };
-  const offerUrl = `/offer/${offer.id}`;
+  const imageSize = isFavorite ? ImageSize.Favorite : ImageSize.Default;
+  const offerUrl = generatePath(AppRoute.Offer, { id: offer.id });
 
   return (
     <article className={`${variant}__card place-card`} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
@@ -42,7 +48,7 @@ function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: Pl
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+            <span style={{ width: `${Math.round(offer.rating) * FULL_PERCENT / MAX_RATING}%` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

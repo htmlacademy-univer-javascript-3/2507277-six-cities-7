@@ -5,9 +5,11 @@ type ReviewsListProps = {
   reviews: ReviewData[];
 };
 
+const MAX_REVIEWS = 10;
+
 function ReviewsList({ reviews }: ReviewsListProps): JSX.Element {
   const recentReviews = [...reviews].sort((first, second) =>
-    Date.parse(second.date) - Date.parse(first.date)).slice(0, 10);
+    Date.parse(second.date) - Date.parse(first.date)).slice(0, MAX_REVIEWS);
   return (
     <>
       <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{reviews.length}</span></h2>
