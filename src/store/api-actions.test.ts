@@ -1,9 +1,11 @@
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeOffer, makeOfferDetails, makeReview } from '../test-utils/fixtures';
+import { makeOffer, makeOfferDetails, makeReview, user } from '../test-utils/fixtures';
 import { makeTestStore } from '../test-utils/render';
-import { fetchFavorites, fetchOffer, fetchOffers, postReview, toggleFavorite } from './api-actions';
+import { AuthorizationStatus } from '../const';
+import { dropToken, getToken, saveToken } from '../services/token';
+import { checkAuth, fetchFavorites, fetchOffer, fetchOffers, login, logout, postReview, toggleFavorite } from './api-actions';
 
 describe('API actions', () => {
   const api = axios.create();
@@ -13,6 +15,7 @@ describe('API actions', () => {
   beforeEach(() => {
     mock.reset();
     store = makeTestStore(api);
+    dropToken();
   });
 
   it('loads offers and reports a network failure', async () => {
@@ -55,5 +58,27 @@ describe('API actions', () => {
     mock.onPost(`/favorite/${offer.id}/0`).reply(200, { ...offer, isFavorite: false });
     await store.dispatch(toggleFavorite({ id: offer.id, isFavorite: false }));
     expect(store.getState().favorites.offers).toEqual([]);
+  });
+
+  it('clears an invalid stored token when the authorization check returns 401', async () => {
+    saveToken('invalid-token');
+    mock.onGet('/login').reply(401);
+    expect(checkAuth.rejected.match(await store.dispatch(checkAuth()))).toBe(true);
+    expect(getToken()).toBe('');
+    expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.NoAuth);
+  });
+
+  it('stores the login token and removes it on sign-out', async () => {
+    const credentials = { email: user.email, password: 'pass1' };
+    mock.onPost('/login', credentials).reply(200, { ...user, token: 'test-token' });
+    mock.onGet('/favorite').reply(200, []);
+    mock.onGet('/offers').reply(200, []);
+    mock.onDelete('/logout').reply(204);
+    await store.dispatch(login(credentials)).unwrap();
+    expect(getToken()).toBe('test-token');
+    expect(store.getState().user.user).toEqual(user);
+    await store.dispatch(logout()).unwrap();
+    expect(getToken()).toBe('');
+    expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.NoAuth);
   });
 });
