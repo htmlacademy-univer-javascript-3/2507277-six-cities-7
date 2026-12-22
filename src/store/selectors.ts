@@ -5,6 +5,8 @@ export const selectCity = (state: RootState) => state.city;
 export const selectOffers = (state: RootState) => state.offers;
 export const selectIsOffersLoading = (state: RootState) => state.isOffersLoading;
 export const selectHasOffersError = (state: RootState) => state.hasOffersError;
+export const selectAuthorizationStatus = (state: RootState) => state.authorizationStatus;
+export const selectUser = (state: RootState) => state.user;
 
 export const selectCityOffers = createSelector(
   [selectCity, selectOffers],
