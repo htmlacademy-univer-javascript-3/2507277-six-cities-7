@@ -3,7 +3,7 @@ import { AuthorizationStatus, CityName } from '../const';
 import { Offer } from '../types/offer';
 import { User } from '../types/user';
 import { changeCity, requireAuthorization, setOffers } from './action';
-import { checkAuth, fetchOffers, login } from './api-actions';
+import { checkAuth, fetchOffer, fetchOffers, login, OfferData, postReview } from './api-actions';
 
 type AppState = {
   city: CityName;
@@ -12,6 +12,10 @@ type AppState = {
   hasOffersError: boolean;
   authorizationStatus: AuthorizationStatus;
   user: User | null;
+  offerData: OfferData | null;
+  offerId: string | null;
+  offerRequestId: string | null;
+  offerError: 'not-found' | 'network' | null;
 };
 
 const initialState: AppState = {
@@ -21,6 +25,10 @@ const initialState: AppState = {
   hasOffersError: false,
   authorizationStatus: AuthorizationStatus.Unknown,
   user: null,
+  offerData: null,
+  offerId: null,
+  offerRequestId: null,
+  offerError: null,
 };
 
 export const reducer = createReducer(initialState, (builder) => {
@@ -54,5 +62,30 @@ export const reducer = createReducer(initialState, (builder) => {
     .addCase(fetchOffers.rejected, (state) => {
       state.isOffersLoading = false;
       state.hasOffersError = true;
+    })
+    .addCase(fetchOffer.pending, (state, action) => {
+      state.offerData = null;
+      state.offerId = action.meta.arg;
+      state.offerRequestId = action.meta.requestId;
+      state.offerError = null;
+    })
+    .addCase(fetchOffer.fulfilled, (state, action) => {
+      if (state.offerRequestId === action.meta.requestId) {
+        state.offerData = action.payload;
+        state.offerRequestId = null;
+      }
+    })
+    .addCase(fetchOffer.rejected, (state, action) => {
+      if (state.offerRequestId === action.meta.requestId) {
+        state.offerRequestId = null;
+        if (!action.meta.aborted) {
+          state.offerError = action.payload ?? 'network';
+        }
+      }
+    })
+    .addCase(postReview.fulfilled, (state, action) => {
+      if (state.offerData?.offer.id === action.meta.arg.id) {
+        state.offerData.reviews.unshift(action.payload);
+      }
     });
 });

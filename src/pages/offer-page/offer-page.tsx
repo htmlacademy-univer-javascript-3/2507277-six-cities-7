@@ -1,25 +1,20 @@
-import { useEffect, useState } from 'react';
-import { isAxiosError } from 'axios';
-import { useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, useParams } from 'react-router-dom';
 import CommentForm from '../../components/comment-form/comment-form';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import NotFoundPage from '../not-found-page/not-found-page';
-import { Offer, OfferDetails } from '../../types/offer';
-import { Review } from '../../types/review';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner/spinner';
-import { api } from '../../store';
+import { AppDispatch } from '../../store';
+import { fetchOffer, OfferData } from '../../store/api-actions';
+import { selectAuthorizationStatus, selectOfferData, selectOfferError, selectOfferId } from '../../store/selectors';
+import { AuthorizationStatus } from '../../const';
 
 type OfferPageProps = {
   isAuthorized: boolean;
-};
-
-type OfferData = {
-  offer: OfferDetails;
-  reviews: Review[];
-  nearbyOffers: Offer[];
 };
 
 type OfferContentProps = OfferData & OfferPageProps;
@@ -97,7 +92,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={currentReviews} />
-                {isAuthorized && <CommentForm key={offer.id} />}
+                {isAuthorized && <CommentForm key={offer.id} offerId={offer.id} />}
               </section>
             </div>
           </div>
@@ -115,36 +110,26 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
 }
 
 function LoadedOfferPage({ id, isAuthorized }: OfferPageProps & { id: string }): JSX.Element {
-  const [data, setData] = useState<OfferData | null>(null);
-  const [error, setError] = useState<'not-found' | 'network' | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
+  const loadedId = useSelector(selectOfferId);
+  const data = useSelector(selectOfferData);
+  const error = useSelector(selectOfferError);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
+    if (authorizationStatus === AuthorizationStatus.Unknown) {
+      return;
+    }
+    const request = dispatch(fetchOffer(id));
+    return () => request.abort();
+  }, [authorizationStatus, dispatch, id]);
 
-    Promise.all([
-      api.get<OfferDetails>(`/offers/${id}`, options),
-      api.get<Offer[]>(`/offers/${id}/nearby`, options),
-      api.get<Review[]>(`/comments/${id}`, options),
-    ]).then(([offerResponse, nearbyResponse, reviewsResponse]) => {
-      if (!controller.signal.aborted) {
-        setData({
-          offer: offerResponse.data,
-          nearbyOffers: nearbyResponse.data,
-          reviews: reviewsResponse.data,
-        });
-      }
-    }).catch((requestError: unknown) => {
-      if (!controller.signal.aborted) {
-        setError(isAxiosError(requestError) && requestError.response?.status === 404 ? 'not-found' : 'network');
-      }
-    });
-
-    return () => controller.abort();
-  }, [id]);
+  if (loadedId !== id || authorizationStatus === AuthorizationStatus.Unknown) {
+    return <Spinner />;
+  }
 
   if (error === 'not-found') {
-    return <NotFoundPage />;
+    return <Navigate to="/404" replace />;
   }
 
   if (!data) {
