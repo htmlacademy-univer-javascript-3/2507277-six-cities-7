@@ -5,10 +5,12 @@ import Header from '../../components/header/header';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import SortOptions from '../../components/sort-options/sort-options';
+import Spinner from '../../components/spinner/spinner';
 import { CITIES, SortType } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
-import { selectCity, selectCityOffers } from '../../store/selectors';
+import { fetchOffers } from '../../store/api-actions';
+import { selectCity, selectCityOffers, selectHasOffersError, selectIsOffersLoading } from '../../store/selectors';
 import { Offer } from '../../types/offer';
 import { sortOffers } from '../../utils/sort-offers';
 
@@ -18,8 +20,24 @@ function MainPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const city = useSelector(selectCity);
   const offers = useSelector(selectCityOffers);
+  const isOffersLoading = useSelector(selectIsOffersLoading);
+  const hasOffersError = useSelector(selectHasOffersError);
   const sortedOffers = sortOffers(offers, sortType);
   const isEmpty = offers.length === 0;
+
+  if (isOffersLoading || hasOffersError) {
+    return (
+      <div className="page page--gray page--main">
+        <Header />
+        {isOffersLoading ? <Spinner /> : (
+          <main className="container">
+            <p role="alert">Could not load rental offers. Please try again.</p>
+            <button type="button" onClick={() => void dispatch(fetchOffers())}>Try again</button>
+          </main>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="page page--gray page--main">
