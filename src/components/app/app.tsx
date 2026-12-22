@@ -13,7 +13,7 @@ function App(): JSX.Element {
   const isAuthorized = useSelector(selectAuthorizationStatus) === AuthorizationStatus.Auth;
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path={AppRoute.Main} element={<MainPage />} />
         <Route path={AppRoute.Login} element={<LoginPage />} />

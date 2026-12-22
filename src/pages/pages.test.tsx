@@ -36,7 +36,7 @@ describe('offer page', () => {
   const setup = (authorizationStatus: AuthorizationStatus, offerExists = true) => {
     const api = axios.create();
     const mock = new MockAdapter(api);
-    const offer = makeOfferDetails();
+    const offer = makeOfferDetails({ bedrooms: 1, maxAdults: 1, images: Array.from({ length: 7 }, (_, index) => `/img/photo-${index}.jpg`) });
     mock.onGet(`/offers/${offer.id}`).reply(offerExists ? 200 : 404, offer);
     mock.onGet(`/offers/${offer.id}/nearby`).reply(200, [makeOffer({ id: 'nearby', title: 'Nearby place' })]);
     mock.onGet(`/comments/${offer.id}`).reply(200, [makeReview()]);
@@ -57,6 +57,10 @@ describe('offer page', () => {
     expect(screen.getByText('Great stay.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Nearby place' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Submit' })).not.toBeInTheDocument();
+    expect(screen.getByText('1 Bedroom')).toBeInTheDocument();
+    expect(screen.getByText('Max 1 adult')).toBeInTheDocument();
+    const galleryImages = screen.getAllByRole('img', { name: offer.title }).filter((image) => image.classList.contains('offer__image'));
+    expect(galleryImages).toHaveLength(6);
   });
 
   it('shows the review form for authorized users', async () => {

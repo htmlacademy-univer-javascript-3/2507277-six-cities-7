@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { AppRoute, AuthorizationStatus } from '../../const';
+import { AppRoute, AuthorizationStatus, CITIES } from '../../const';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner/spinner';
 import { AppDispatch } from '../../store';
+import { changeCity } from '../../store/action';
 import { login } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/selectors';
 
@@ -12,6 +13,7 @@ function LoginPage(): JSX.Element {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [city] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector(selectAuthorizationStatus);
 
@@ -49,10 +51,11 @@ function LoginPage(): JSX.Element {
             }}
             >
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">E-mail</label>
+                <label className="visually-hidden" htmlFor="email">E-mail</label>
                 <input
                   className="login__input form__input"
                   type="email"
+                  id="email"
                   name="email"
                   placeholder="Email"
                   value={formData.email}
@@ -65,10 +68,11 @@ function LoginPage(): JSX.Element {
                 />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">Password</label>
+                <label className="visually-hidden" htmlFor="password">Password</label>
                 <input
                   className="login__input form__input"
                   type="password"
+                  id="password"
                   name="password"
                   placeholder="Password"
                   value={formData.password}
@@ -88,8 +92,8 @@ function LoginPage(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Main}>
-                <span>Amsterdam</span>
+              <Link className="locations__item-link" to={AppRoute.Main} onClick={() => dispatch(changeCity(city))}>
+                <span>{city}</span>
               </Link>
             </div>
           </section>

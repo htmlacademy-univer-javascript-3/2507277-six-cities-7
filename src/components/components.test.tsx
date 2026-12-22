@@ -39,6 +39,7 @@ describe('simple components', () => {
     links.forEach((link) => expect(link).toHaveAttribute('href', `/offer/${offer.id}`));
     expect(screen.getByText('€120')).toBeInTheDocument();
     expect(screen.getByText('Premium')).toBeInTheDocument();
+    expect(screen.getByText('Apartment', { selector: '.place-card__type' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'To bookmarks' })).toHaveAttribute('aria-pressed', 'false');
   });
 

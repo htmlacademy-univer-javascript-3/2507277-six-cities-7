@@ -146,6 +146,63 @@ describe('component interactions', () => {
     localStorage.clear();
   });
 
+  it('navigates from login to a random city and applies the city filter', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.65);
+    const store = makeTestStore();
+    store.dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+    try {
+      renderWithStore(
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<h1>Main</h1>} />
+        </Routes>, store, '/login',
+      );
+      const link = screen.getByRole('link', { name: CITIES[3] });
+      fireEvent.click(link);
+      expect(screen.getByRole('heading', { name: 'Main' })).toBeInTheDocument();
+      expect(store.getState().offers.city).toBe(CITIES[3]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it('checks that a password contains a letter and digit', () => {
+    const store = makeTestStore();
+    store.dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+    renderWithStore(<LoginPage />, store);
+    const password = screen.getByLabelText('Password');
+    fireEvent.change(password, { target: { value: 'letters' } });
+    expect(password).toBeInvalid();
+    fireEvent.change(password, { target: { value: '12345' } });
+    expect(password).toBeInvalid();
+    fireEvent.change(password, { target: { value: 'letters1' } });
+    expect(password).toBeValid();
+  });
+
+  it('updates the favorite button and header counter after adding and removing an offer', async () => {
+    const api = axios.create();
+    const mock = new MockAdapter(api);
+    const offer = makeOffer();
+    mock.onPost(`/favorite/${offer.id}/1`).reply(200, { ...offer, isFavorite: true });
+    mock.onPost(`/favorite/${offer.id}/0`).reply(200, offer);
+    mock.onGet('/favorite').replyOnce(200, [{ ...offer, isFavorite: true }]).onGet('/favorite').reply(200, []);
+    const store = makeTestStore(api);
+    store.dispatch(requireAuthorization(AuthorizationStatus.Auth));
+    store.dispatch(checkAuth.fulfilled(user, 'check', undefined));
+    store.dispatch(fetchOffers.fulfilled([offer], 'load', undefined));
+    renderWithStore(<MainPage />, store);
+    fireEvent.click(screen.getByRole('button', { name: 'To bookmarks' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'In bookmarks' })).toBeEnabled();
+      expect(screen.getByText('1', { selector: '.header__favorite-count' })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'In bookmarks' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'To bookmarks' })).toBeEnabled();
+      expect(screen.getByText('0', { selector: '.header__favorite-count' })).toBeInTheDocument();
+    });
+  });
+
   it('logs out from the header and shows guest navigation', async () => {
     const api = axios.create();
     const mock = new MockAdapter(api);

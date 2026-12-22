@@ -60,9 +60,9 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
                 <span className="offer__rating-value rating__value">{offer.rating}</span>
               </div>
               <ul className="offer__features">
-                <li className="offer__feature offer__feature--entire">{offer.type}</li>
-                <li className="offer__feature offer__feature--bedrooms">{offer.bedrooms} Bedrooms</li>
-                <li className="offer__feature offer__feature--adults">Max {offer.maxAdults} adults</li>
+                <li className="offer__feature offer__feature--entire">{offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}</li>
+                <li className="offer__feature offer__feature--bedrooms">{offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}</li>
+                <li className="offer__feature offer__feature--adults">Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}</li>
               </ul>
               <div className="offer__price">
                 <b className="offer__price-value">&euro;{offer.price}</b>
