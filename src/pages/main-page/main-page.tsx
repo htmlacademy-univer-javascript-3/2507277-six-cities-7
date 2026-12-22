@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import CitiesList from '../../components/cities-list/cities-list';
 import Header from '../../components/header/header';
@@ -6,7 +6,7 @@ import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import SortOptions from '../../components/sort-options/sort-options';
 import Spinner from '../../components/spinner/spinner';
-import { CITIES, SortType } from '../../const';
+import { CITIES, CityName, SortType } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
 import { fetchOffers } from '../../store/api-actions';
@@ -22,8 +22,12 @@ function MainPage(): JSX.Element {
   const offers = useSelector(selectCityOffers);
   const isOffersLoading = useSelector(selectIsOffersLoading);
   const hasOffersError = useSelector(selectHasOffersError);
-  const sortedOffers = sortOffers(offers, sortType);
+  const sortedOffers = useMemo(() => sortOffers(offers, sortType), [offers, sortType]);
   const isEmpty = offers.length === 0;
+  const handleCityChange = useCallback((nextCity: CityName) => {
+    setActiveOfferId(null);
+    dispatch(changeCity(nextCity));
+  }, [dispatch]);
 
   if (isOffersLoading || hasOffersError) {
     return (
@@ -48,10 +52,7 @@ function MainPage(): JSX.Element {
         <CitiesList
           cities={CITIES}
           activeCity={city}
-          onCityChange={(nextCity) => {
-            setActiveOfferId(null);
-            dispatch(changeCity(nextCity));
-          }}
+          onCityChange={handleCityChange}
         />
         <div className="cities">
           <div className={`cities__places-container container${isEmpty ? ' cities__places-container--empty' : ''}`}>

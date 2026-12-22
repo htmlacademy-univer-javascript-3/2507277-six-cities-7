@@ -1,14 +1,12 @@
 import Header from '../../components/header/header';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import OffersList from '../../components/offers-list/offers-list';
 import { AppRoute } from '../../const';
-import { Offer } from '../../types/offer';
+import { selectFavoriteOffers } from '../../store/selectors';
 
-type FavoritesPageProps = {
-  offers: Offer[];
-};
-
-function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
+function FavoritesPage(): JSX.Element {
+  const offers = useSelector(selectFavoriteOffers);
   const isEmpty = offers.length === 0;
   const cities = [...new Set(offers.map((offer) => offer.city.name))];
 

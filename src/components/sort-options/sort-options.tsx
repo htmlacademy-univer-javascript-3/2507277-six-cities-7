@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { SortType } from '../../const';
 
 type SortOptionsProps = {
@@ -6,7 +6,7 @@ type SortOptionsProps = {
   onSortChange: (sortType: SortType) => void;
 };
 
-function SortOptions({ sortType, onSortChange }: SortOptionsProps): JSX.Element {
+const SortOptions = memo(({ sortType, onSortChange }: SortOptionsProps): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleOptionSelect = (option: SortType) => {
@@ -62,6 +62,7 @@ function SortOptions({ sortType, onSortChange }: SortOptionsProps): JSX.Element 
       </ul>
     </form>
   );
-}
+});
 
+SortOptions.displayName = 'SortOptions';
 export default SortOptions;

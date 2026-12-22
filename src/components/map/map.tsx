@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Icon, Map as LeafletMap, Marker, TileLayer } from 'leaflet';
 import { City, Offer } from '../../types/offer';
 import 'leaflet/dist/leaflet.css';
@@ -22,7 +22,7 @@ const activeMarkerIcon = new Icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({ city, offers, className = 'cities__map map', activeOfferId = null }: MapProps): JSX.Element {
+const Map = memo(({ city, offers, className = 'cities__map map', activeOfferId = null }: MapProps): JSX.Element => {
   const mapRef = useRef<HTMLElement | null>(null);
   const markersRef = useRef<{ id: Offer['id']; marker: Marker }[]>([]);
   const { latitude, longitude, zoom } = city.location;
@@ -66,6 +66,7 @@ function Map({ city, offers, className = 'cities__map map', activeOfferId = null
   }, [activeOfferId, latitude, longitude, zoom, offers]);
 
   return <section className={className} ref={mapRef} aria-label={`Rental offers in ${city.name}`} />;
-}
+});
 
+Map.displayName = 'Map';
 export default Map;

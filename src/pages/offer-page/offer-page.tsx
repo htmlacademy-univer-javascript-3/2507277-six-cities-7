@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router-dom';
 import CommentForm from '../../components/comment-form/comment-form';
@@ -20,7 +20,8 @@ type OfferPageProps = {
 type OfferContentProps = OfferData & OfferPageProps;
 
 function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthorized }: OfferContentProps): JSX.Element {
-  const currentNearbyOffers = nearbyOffers.slice(0, 3);
+  const currentNearbyOffers = useMemo(() => nearbyOffers.slice(0, 3), [nearbyOffers]);
+  const mapOffers = useMemo(() => [...currentNearbyOffers, offer], [currentNearbyOffers, offer]);
 
   return (
     <div className="page">
@@ -96,7 +97,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
               </section>
             </div>
           </div>
-          <Map city={offer.city} offers={[...currentNearbyOffers, offer]} activeOfferId={offer.id} className="offer__map map" />
+          <Map city={offer.city} offers={mapOffers} activeOfferId={offer.id} className="offer__map map" />
         </section>
         <div className="container">
           <section className="near-places places">
