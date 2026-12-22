@@ -14,7 +14,7 @@ function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
 
   return (
     <div className={`page${isEmpty ? ' page--favorites-empty' : ''}`}>
-      <Header isAuthorized favoritesCount={offers.length} />
+      <Header />
 
       <main className={`page__main page__main--favorites${isEmpty ? ' page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">

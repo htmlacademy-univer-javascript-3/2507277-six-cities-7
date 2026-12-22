@@ -1,13 +1,36 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AppRoute } from '../../const';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppRoute, AuthorizationStatus } from '../../const';
+import { AppDispatch } from '../../store';
+import { logout } from '../../store/api-actions';
+import { selectAuthorizationStatus, selectOffers, selectUser } from '../../store/selectors';
 
 type HeaderProps = {
-  isAuthorized?: boolean;
-  favoritesCount?: number;
   showNavigation?: boolean;
 };
 
-function Header({ isAuthorized = false, favoritesCount = 0, showNavigation = true }: HeaderProps): JSX.Element {
+function Header({ showNavigation = true }: HeaderProps): JSX.Element {
+  const dispatch = useDispatch<AppDispatch>();
+  const isAuthorized = useSelector(selectAuthorizationStatus) === AuthorizationStatus.Auth;
+  const user = useSelector(selectUser);
+  const offers = useSelector(selectOffers);
+  const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    setLogoutError(false);
+    try {
+      await dispatch(logout()).unwrap();
+    } catch {
+      setLogoutError(true);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <header className="header">
       <div className="container">
@@ -22,10 +45,12 @@ function Header({ isAuthorized = false, favoritesCount = 0, showNavigation = tru
               <ul className="header__nav-list">
                 <li className="header__nav-item user">
                   <Link className="header__nav-link header__nav-link--profile" to={isAuthorized ? AppRoute.Favorites : AppRoute.Login}>
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                    <div className="header__avatar-wrapper user__avatar-wrapper">
+                      {user && <img className="user__avatar" src={user.avatarUrl} alt="User avatar" width="20" height="20" />}
+                    </div>
                     {isAuthorized ? (
                       <>
-                        <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
+                        <span className="header__user-name user__name">{user?.email}</span>
                         <span className="header__favorite-count">{favoritesCount}</span>
                       </>
                     ) : <span className="header__login">Sign in</span>}
@@ -33,12 +58,13 @@ function Header({ isAuthorized = false, favoritesCount = 0, showNavigation = tru
                 </li>
                 {isAuthorized && (
                   <li className="header__nav-item">
-                    <Link className="header__nav-link" to={AppRoute.Login}>
+                    <button className="header__nav-link button" type="button" disabled={isLoggingOut} onClick={() => void handleLogout()}>
                       <span className="header__signout">Sign out</span>
-                    </Link>
+                    </button>
                   </li>
                 )}
               </ul>
+              {logoutError && <p role="alert">Could not sign out. Please try again.</p>}
             </nav>
           )}
         </div>

@@ -29,7 +29,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
 
   return (
     <div className="page">
-      <Header isAuthorized={isAuthorized} />
+      <Header />
 
       <main className="page__main page__main--offer">
         <section className="offer">
@@ -150,7 +150,7 @@ function LoadedOfferPage({ id, isAuthorized }: OfferPageProps & { id: string }):
   if (!data) {
     return (
       <div className="page">
-        <Header isAuthorized={isAuthorized} />
+        <Header />
         {error ? <p role="alert">Could not load the offer. Please try again later.</p> : <Spinner />}
       </div>
     );
