@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Header from '../../components/header/header';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,7 +7,7 @@ import { AppRoute, CityName } from '../../const';
 import { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
 import { fetchFavorites } from '../../store/api-actions';
-import { selectFavoriteOffers, selectFavoritesError, selectFavoritesLoading } from '../../store/selectors';
+import { selectFavoriteOffers, selectFavoritesError, selectFavoritesLoading, selectPendingFavoriteIds } from '../../store/selectors';
 import Spinner from '../../components/spinner/spinner';
 
 function FavoritesPage(): JSX.Element {
@@ -15,9 +15,14 @@ function FavoritesPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const isLoading = useSelector(selectFavoritesLoading);
   const hasError = useSelector(selectFavoritesError);
+  const pendingIds = useSelector(selectPendingFavoriteIds);
+  const hasRequested = useRef(false);
   useEffect(() => {
-    void dispatch(fetchFavorites());
-  }, [dispatch]);
+    if (!hasRequested.current && pendingIds.length === 0) {
+      hasRequested.current = true;
+      void dispatch(fetchFavorites());
+    }
+  }, [dispatch, pendingIds.length]);
   const isEmpty = offers.length === 0;
   const cities = [...new Set(offers.map((offer) => offer.city.name))];
 

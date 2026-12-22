@@ -11,6 +11,7 @@ type PlaceCardProps = {
 
 function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.Element {
   const isFavorite = variant === 'favorites';
+  const imageSize = isFavorite ? { width: 150, height: 110 } : { width: 260, height: 200 };
   const offerUrl = `/offer/${offer.id}`;
 
   return (
@@ -22,7 +23,13 @@ function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: Pl
       )}
       <div className={`${variant}__image-wrapper place-card__image-wrapper`}>
         <Link to={offerUrl}>
-          <img className="place-card__image" src={offer.previewImage} width={isFavorite ? 150 : 260} height={isFavorite ? 110 : 200} alt={offer.title} />
+          <img
+            className="place-card__image"
+            src={offer.previewImage}
+            {...imageSize}
+            style={{ height: imageSize.height, objectFit: 'cover' }}
+            alt={offer.title}
+          />
         </Link>
       </div>
       <div className={`place-card__info${isFavorite ? ' favorites__card-info' : ''}`}>

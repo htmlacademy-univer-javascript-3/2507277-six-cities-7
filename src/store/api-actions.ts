@@ -16,15 +16,21 @@ export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstanc
   },
 );
 
-export const fetchFavorites = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
+export const fetchFavorites = createAsyncThunk<Offer[], void, { extra: AxiosInstance; state: RootState }>(
   'favorites/fetch',
   async (_arg, { extra: api }) => {
     const { data } = await api.get<Offer[]>('/favorite');
     return data;
   },
+  {
+    condition: (_arg, { getState }) => {
+      const { isLoading, pendingIds } = getState().favorites;
+      return !isLoading && pendingIds.length === 0;
+    },
+  },
 );
 
-export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance }>(
+export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance; state: RootState }>(
   'user/checkAuth',
   async (_arg, { dispatch, extra: api }) => {
     try {
@@ -46,7 +52,7 @@ export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance }>(
   },
 );
 
-export const login = createAsyncThunk<User, AuthData, { extra: AxiosInstance }>(
+export const login = createAsyncThunk<User, AuthData, { extra: AxiosInstance; state: RootState }>(
   'user/login',
   async (authData, { dispatch, extra: api }) => {
     const { data } = await api.post<AuthInfo>('/login', authData);
@@ -106,6 +112,9 @@ export const toggleFavorite = createAsyncThunk<Offer, { id: string; isFavorite: 
     return data;
   },
   {
-    condition: ({ id }, { getState }) => !getState().favorites.pendingIds.includes(id),
+    condition: ({ id }, { getState }) => {
+      const { isLoading, pendingIds } = getState().favorites;
+      return !isLoading && !pendingIds.includes(id);
+    },
   },
 );
