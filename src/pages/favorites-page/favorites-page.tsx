@@ -1,14 +1,39 @@
+import { useEffect } from 'react';
 import Header from '../../components/header/header';
 import { Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import OffersList from '../../components/offers-list/offers-list';
-import { AppRoute } from '../../const';
-import { selectFavoriteOffers } from '../../store/selectors';
+import { AppRoute, CityName } from '../../const';
+import { AppDispatch } from '../../store';
+import { changeCity } from '../../store/action';
+import { fetchFavorites } from '../../store/api-actions';
+import { selectFavoriteOffers, selectFavoritesError, selectFavoritesLoading } from '../../store/selectors';
+import Spinner from '../../components/spinner/spinner';
 
 function FavoritesPage(): JSX.Element {
   const offers = useSelector(selectFavoriteOffers);
+  const dispatch = useDispatch<AppDispatch>();
+  const isLoading = useSelector(selectFavoritesLoading);
+  const hasError = useSelector(selectFavoritesError);
+  useEffect(() => {
+    void dispatch(fetchFavorites());
+  }, [dispatch]);
   const isEmpty = offers.length === 0;
   const cities = [...new Set(offers.map((offer) => offer.city.name))];
+
+  if (isLoading || hasError) {
+    return (
+      <div className="page">
+        <Header />
+        {isLoading ? <Spinner /> : (
+          <main className="container">
+            <p role="alert">Could not load favorites.</p>
+            <button type="button" onClick={() => void dispatch(fetchFavorites())}>Try again</button>
+          </main>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`page${isEmpty ? ' page--favorites-empty' : ''}`}>
@@ -33,7 +58,7 @@ function FavoritesPage(): JSX.Element {
                     <li className="favorites__locations-items" key={city}>
                       <div className="favorites__locations locations locations--current">
                         <div className="locations__item">
-                          <Link className="locations__item-link" to={AppRoute.Main}>
+                          <Link className="locations__item-link" to={AppRoute.Main} onClick={() => dispatch(changeCity(city as CityName))}>
                             <span>{city}</span>
                           </Link>
                         </div>

@@ -6,11 +6,20 @@ import { Offer, OfferDetails } from '../types/offer';
 import { Review, ReviewFormData } from '../types/review';
 import { AuthData, AuthInfo, User } from '../types/user';
 import { requireAuthorization } from './action';
+import type { RootState } from './index';
 
 export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
   'offers/fetch',
   async (_arg, { extra: api }) => {
     const { data } = await api.get<Offer[]>('/offers');
+    return data;
+  },
+);
+
+export const fetchFavorites = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
+  'favorites/fetch',
+  async (_arg, { extra: api }) => {
+    const { data } = await api.get<Offer[]>('/favorite');
     return data;
   },
 );
@@ -25,6 +34,7 @@ export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance }>(
         saveToken(token);
       }
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
+      void dispatch(fetchFavorites());
       return user;
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
@@ -44,6 +54,7 @@ export const login = createAsyncThunk<User, AuthData, { extra: AxiosInstance }>(
     saveToken(token);
     dispatch(requireAuthorization(AuthorizationStatus.Auth));
     void dispatch(fetchOffers());
+    void dispatch(fetchFavorites());
     return user;
   },
 );
@@ -85,5 +96,16 @@ export const postReview = createAsyncThunk<Review, { id: string; review: ReviewF
   async ({ id, review }, { extra: api }) => {
     const { data } = await api.post<Review>(`/comments/${id}`, review);
     return data;
+  },
+);
+
+export const toggleFavorite = createAsyncThunk<Offer, { id: string; isFavorite: boolean }, { extra: AxiosInstance; state: RootState }>(
+  'favorites/toggle',
+  async ({ id, isFavorite }, { extra: api }) => {
+    const { data } = await api.post<Offer>(`/favorite/${id}/${Number(isFavorite)}`);
+    return data;
+  },
+  {
+    condition: ({ id }, { getState }) => !getState().favorites.pendingIds.includes(id),
   },
 );

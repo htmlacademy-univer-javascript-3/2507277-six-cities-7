@@ -8,6 +8,7 @@ import ReviewsList from '../../components/reviews-list/reviews-list';
 import NotFoundPage from '../not-found-page/not-found-page';
 import Header from '../../components/header/header';
 import Spinner from '../../components/spinner/spinner';
+import FavoriteButton from '../../components/favorite-button/favorite-button';
 import { AppDispatch } from '../../store';
 import { fetchOffer, OfferData } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectOfferData, selectOfferError, selectOfferId } from '../../store/selectors';
@@ -49,12 +50,7 @@ function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthoriz
                 <h1 className="offer__name">
                   {offer.title}
                 </h1>
-                <button className={`offer__bookmark-button button${offer.isFavorite ? ' offer__bookmark-button--active' : ''}`} type="button">
-                  <svg className="offer__bookmark-icon" width="31" height="33">
-                    <use xlinkHref="#icon-bookmark"></use>
-                  </svg>
-                  <span className="visually-hidden">{offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-                </button>
+                <FavoriteButton id={offer.id} isFavorite={offer.isFavorite} variant="offer" />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

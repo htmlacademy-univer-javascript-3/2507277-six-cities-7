@@ -6,6 +6,7 @@ import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import SortOptions from '../../components/sort-options/sort-options';
 import Spinner from '../../components/spinner/spinner';
+import NoPlaces from '../../components/no-places/no-places';
 import { CITIES, CityName, SortType } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
@@ -57,12 +58,7 @@ function MainPage(): JSX.Element {
         <div className="cities">
           <div className={`cities__places-container container${isEmpty ? ' cities__places-container--empty' : ''}`}>
             {isEmpty ? (
-              <section className="cities__no-places">
-                <div className="cities__status-wrapper tabs__content">
-                  <b className="cities__status">No places to stay available</b>
-                  <p className="cities__status-description">We could not find any property available at the moment in {city}</p>
-                </div>
-              </section>
+              <NoPlaces city={city} />
             ) : (
               <section className="cities__places places">
                 <h2 className="visually-hidden">Places</h2>
