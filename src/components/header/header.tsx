@@ -1,21 +1,20 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { AppDispatch } from '../../store';
 import { logout } from '../../store/api-actions';
-import { selectAuthorizationStatus, selectOffers, selectUser } from '../../store/selectors';
+import { selectAuthorizationStatus, selectFavoriteCount, selectUser } from '../../store/selectors';
 
 type HeaderProps = {
   showNavigation?: boolean;
 };
 
-function Header({ showNavigation = true }: HeaderProps): JSX.Element {
+const Header = memo(({ showNavigation = true }: HeaderProps): JSX.Element => {
   const dispatch = useDispatch<AppDispatch>();
   const isAuthorized = useSelector(selectAuthorizationStatus) === AuthorizationStatus.Auth;
   const user = useSelector(selectUser);
-  const offers = useSelector(selectOffers);
-  const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
+  const favoritesCount = useSelector(selectFavoriteCount);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
 
@@ -71,6 +70,7 @@ function Header({ showNavigation = true }: HeaderProps): JSX.Element {
       </div>
     </header>
   );
-}
+});
 
+Header.displayName = 'Header';
 export default Header;

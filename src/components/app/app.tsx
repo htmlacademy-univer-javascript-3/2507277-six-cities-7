@@ -7,10 +7,9 @@ import MainPage from '../../pages/main-page/main-page';
 import NotFoundPage from '../../pages/not-found-page/not-found-page';
 import OfferPage from '../../pages/offer-page/offer-page';
 import PrivateRoute from '../private-route/private-route';
-import { selectAuthorizationStatus, selectOffers } from '../../store/selectors';
+import { selectAuthorizationStatus } from '../../store/selectors';
 
 function App(): JSX.Element {
-  const offers = useSelector(selectOffers);
   const isAuthorized = useSelector(selectAuthorizationStatus) === AuthorizationStatus.Auth;
 
   return (
@@ -22,7 +21,7 @@ function App(): JSX.Element {
           path={AppRoute.Favorites}
           element={
             <PrivateRoute>
-              <FavoritesPage offers={offers.filter((offer) => offer.isFavorite)} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />
