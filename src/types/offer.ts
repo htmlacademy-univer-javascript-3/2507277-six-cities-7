@@ -22,7 +22,7 @@ export type Offer = {
   previewImage: string;
 };
 
-export type OfferDetails = Offer & {
+export type OfferDetails = Omit<Offer, 'previewImage'> & {
   images: string[];
   bedrooms: number;
   maxAdults: number;

@@ -5,19 +5,19 @@ import 'leaflet/dist/leaflet.css';
 
 type MapProps = {
   city: City;
-  offers: Offer[];
+  offers: Pick<Offer, 'id' | 'title' | 'location'>[];
   className?: string;
   activeOfferId?: Offer['id'] | null;
 };
 
 const markerIcon = new Icon({
-  iconUrl: '/img/pin.svg',
+  iconUrl: `${import.meta.env.BASE_URL}img/pin.svg`,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
 });
 
 const activeMarkerIcon = new Icon({
-  iconUrl: '/img/pin-active.svg',
+  iconUrl: `${import.meta.env.BASE_URL}img/pin-active.svg`,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
 });
