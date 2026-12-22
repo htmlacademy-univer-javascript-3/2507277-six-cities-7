@@ -7,6 +7,7 @@ type MapProps = {
   city: City;
   offers: Offer[];
   className?: string;
+  activeOfferId?: Offer['id'] | null;
 };
 
 const markerIcon = new Icon({
@@ -15,8 +16,15 @@ const markerIcon = new Icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({ city, offers, className = 'cities__map map' }: MapProps): JSX.Element {
+const activeMarkerIcon = new Icon({
+  iconUrl: '/img/pin-active.svg',
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39],
+});
+
+function Map({ city, offers, className = 'cities__map map', activeOfferId = null }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLElement | null>(null);
+  const markersRef = useRef<{ id: Offer['id']; marker: Marker }[]>([]);
   const { latitude, longitude, zoom } = city.location;
 
   useEffect(() => {
@@ -34,18 +42,28 @@ function Map({ city, offers, className = 'cities__map map' }: MapProps): JSX.Ele
       maxZoom: 19,
     }).addTo(map);
 
-    offers.forEach((offer) => {
-      new Marker([offer.location.latitude, offer.location.longitude], {
+    markersRef.current = offers.map((offer) => {
+      const marker = new Marker([offer.location.latitude, offer.location.longitude], {
         icon: markerIcon,
         title: offer.title,
         alt: offer.title,
       }).addTo(map);
+      return { id: offer.id, marker };
     });
 
     return () => {
+      markersRef.current = [];
       map.remove();
     };
   }, [latitude, longitude, zoom, offers]);
+
+  useEffect(() => {
+    markersRef.current.forEach(({ id, marker }) => {
+      const isActive = id === activeOfferId;
+      marker.setIcon(isActive ? activeMarkerIcon : markerIcon);
+      marker.setZIndexOffset(isActive ? 1000 : 0);
+    });
+  }, [activeOfferId, latitude, longitude, zoom, offers]);
 
   return <section className={className} ref={mapRef} aria-label={`Rental offers in ${city.name}`} />;
 }
