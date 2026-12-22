@@ -7,17 +7,9 @@ import MainPage from '../../pages/main-page/main-page';
 import NotFoundPage from '../../pages/not-found-page/not-found-page';
 import OfferPage from '../../pages/offer-page/offer-page';
 import PrivateRoute from '../private-route/private-route';
-import { Offer, OfferDetails } from '../../types/offer';
-import { Review } from '../../types/review';
 import { selectOffers } from '../../store/selectors';
 
-type AppScreenProps = {
-  offerDetails: OfferDetails[];
-  reviews: Record<Offer['id'], Review[]>;
-  nearbyOffers: Record<Offer['id'], Offer[]>;
-};
-
-function App({ offerDetails, reviews, nearbyOffers }: AppScreenProps): JSX.Element {
+function App(): JSX.Element {
   const offers = useSelector(selectOffers);
   const isAuthorized = false;
 
@@ -37,12 +29,7 @@ function App({ offerDetails, reviews, nearbyOffers }: AppScreenProps): JSX.Eleme
         <Route
           path={AppRoute.Offer}
           element={
-            <OfferPage
-              offerDetails={offerDetails}
-              reviews={reviews}
-              nearbyOffers={nearbyOffers}
-              isAuthorized={isAuthorized}
-            />
+            <OfferPage isAuthorized={isAuthorized} />
           }
         />
         <Route path="*" element={<NotFoundPage />} />

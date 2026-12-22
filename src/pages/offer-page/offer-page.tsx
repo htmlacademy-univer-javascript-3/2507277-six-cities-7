@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useParams } from 'react-router-dom';
 import CommentForm from '../../components/comment-form/comment-form';
 import Map from '../../components/map/map';
@@ -7,24 +9,23 @@ import NotFoundPage from '../not-found-page/not-found-page';
 import { Offer, OfferDetails } from '../../types/offer';
 import { Review } from '../../types/review';
 import Header from '../../components/header/header';
+import Spinner from '../../components/spinner/spinner';
+import { api } from '../../store';
 
 type OfferPageProps = {
   isAuthorized: boolean;
-  offerDetails: OfferDetails[];
-  reviews: Record<Offer['id'], Review[]>;
-  nearbyOffers: Record<Offer['id'], Offer[]>;
 };
 
-function OfferPage({ offerDetails, reviews, nearbyOffers, isAuthorized }: OfferPageProps): JSX.Element {
-  const { id } = useParams();
-  const offer = offerDetails.find((item) => item.id === id);
+type OfferData = {
+  offer: OfferDetails;
+  reviews: Review[];
+  nearbyOffers: Offer[];
+};
 
-  if (!offer) {
-    return <NotFoundPage />;
-  }
+type OfferContentProps = OfferData & OfferPageProps;
 
-  const currentReviews = reviews[offer.id] ?? [];
-  const currentNearbyOffers = nearbyOffers[offer.id] ?? [];
+function OfferContent({ offer, reviews: currentReviews, nearbyOffers, isAuthorized }: OfferContentProps): JSX.Element {
+  const currentNearbyOffers = nearbyOffers.slice(0, 3);
 
   return (
     <div className="page">
@@ -34,7 +35,7 @@ function OfferPage({ offerDetails, reviews, nearbyOffers, isAuthorized }: OfferP
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.map((image) => (
+              {offer.images.slice(0, 6).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -100,7 +101,7 @@ function OfferPage({ offerDetails, reviews, nearbyOffers, isAuthorized }: OfferP
               </section>
             </div>
           </div>
-          <Map city={offer.city} offers={currentNearbyOffers} className="offer__map map" />
+          <Map city={offer.city} offers={[...currentNearbyOffers, offer]} activeOfferId={offer.id} className="offer__map map" />
         </section>
         <div className="container">
           <section className="near-places places">
@@ -111,6 +112,56 @@ function OfferPage({ offerDetails, reviews, nearbyOffers, isAuthorized }: OfferP
       </main>
     </div>
   );
+}
+
+function LoadedOfferPage({ id, isAuthorized }: OfferPageProps & { id: string }): JSX.Element {
+  const [data, setData] = useState<OfferData | null>(null);
+  const [error, setError] = useState<'not-found' | 'network' | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+
+    Promise.all([
+      api.get<OfferDetails>(`/offers/${id}`, options),
+      api.get<Offer[]>(`/offers/${id}/nearby`, options),
+      api.get<Review[]>(`/comments/${id}`, options),
+    ]).then(([offerResponse, nearbyResponse, reviewsResponse]) => {
+      if (!controller.signal.aborted) {
+        setData({
+          offer: offerResponse.data,
+          nearbyOffers: nearbyResponse.data,
+          reviews: reviewsResponse.data,
+        });
+      }
+    }).catch((requestError: unknown) => {
+      if (!controller.signal.aborted) {
+        setError(isAxiosError(requestError) && requestError.response?.status === 404 ? 'not-found' : 'network');
+      }
+    });
+
+    return () => controller.abort();
+  }, [id]);
+
+  if (error === 'not-found') {
+    return <NotFoundPage />;
+  }
+
+  if (!data) {
+    return (
+      <div className="page">
+        <Header isAuthorized={isAuthorized} />
+        {error ? <p role="alert">Could not load the offer. Please try again later.</p> : <Spinner />}
+      </div>
+    );
+  }
+
+  return <OfferContent {...data} isAuthorized={isAuthorized} />;
+}
+
+function OfferPage({ isAuthorized }: OfferPageProps): JSX.Element {
+  const { id } = useParams();
+  return id ? <LoadedOfferPage key={id} id={id} isAuthorized={isAuthorized} /> : <NotFoundPage />;
 }
 
 export default OfferPage;
