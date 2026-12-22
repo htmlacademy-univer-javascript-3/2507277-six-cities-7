@@ -1,4 +1,7 @@
 import { Fragment, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store';
+import { postReview } from '../../store/api-actions';
 
 const ratings = [
   { value: 5, title: 'perfect' },
@@ -8,12 +11,36 @@ const ratings = [
   { value: 1, title: 'terribly' },
 ];
 
-function CommentForm(): JSX.Element {
+function CommentForm({ offerId }: { offerId: string }): JSX.Element {
+  const dispatch = useDispatch<AppDispatch>();
   const [formData, setFormData] = useState({ rating: 0, comment: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const { rating, comment } = formData;
+  const isValid = rating > 0 && comment.trim().length >= 50 && comment.length <= 300;
+
+  const handleSubmit = async () => {
+    if (!isValid || isSubmitting) {
+      return;
+    }
+    setIsSubmitting(true);
+    setHasError(false);
+    try {
+      await dispatch(postReview({ id: offerId, review: { rating, comment: comment.trim() } })).unwrap();
+      setFormData({ rating: 0, comment: '' });
+    } catch {
+      setHasError(true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
-    <form className="reviews__form form" onSubmit={(event) => event.preventDefault()}>
+    <form className="reviews__form form" onSubmit={(event) => {
+      event.preventDefault();
+      void handleSubmit();
+    }}
+    >
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
         {ratings.map((item) => (
@@ -25,6 +52,7 @@ function CommentForm(): JSX.Element {
               id={`${item.value}-stars`}
               type="radio"
               checked={rating === item.value}
+              disabled={isSubmitting}
               onChange={() => setFormData((previous) => ({ ...previous, rating: item.value }))}
             />
             <label htmlFor={`${item.value}-stars`} className="reviews__rating-label form__rating-label" title={item.title}>
@@ -41,6 +69,8 @@ function CommentForm(): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={comment}
+        maxLength={300}
+        disabled={isSubmitting}
         onChange={(event) => {
           const { value } = event.target;
           setFormData((previous) => ({ ...previous, comment: value }));
@@ -50,8 +80,9 @@ function CommentForm(): JSX.Element {
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled={rating === 0 || comment.trim().length < 50}>Submit</button>
+        <button className="reviews__submit form__submit button" type="submit" disabled={!isValid || isSubmitting}>Submit</button>
       </div>
+      {hasError && <p role="alert">Could not submit the review. Please try again.</p>}
     </form>
   );
 }

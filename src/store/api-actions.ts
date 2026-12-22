@@ -2,7 +2,8 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosInstance, isAxiosError } from 'axios';
 import { AuthorizationStatus } from '../const';
 import { dropToken, saveToken } from '../services/token';
-import { Offer } from '../types/offer';
+import { Offer, OfferDetails } from '../types/offer';
+import { Review, ReviewFormData } from '../types/review';
 import { AuthData, AuthInfo, User } from '../types/user';
 import { requireAuthorization } from './action';
 
@@ -54,5 +55,35 @@ export const logout = createAsyncThunk<void, void, { extra: AxiosInstance }>(
     dropToken();
     dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
     void dispatch(fetchOffers());
+  },
+);
+
+export type OfferData = {
+  offer: OfferDetails;
+  reviews: Review[];
+  nearbyOffers: Offer[];
+};
+
+export const fetchOffer = createAsyncThunk<OfferData, string, { extra: AxiosInstance; rejectValue: 'not-found' | 'network' }>(
+  'offer/fetch',
+  async (id, { extra: api, signal, rejectWithValue }) => {
+    try {
+      const { data: offer } = await api.get<OfferDetails>(`/offers/${id}`, { signal });
+      const [{ data: nearbyOffers }, { data: reviews }] = await Promise.all([
+        api.get<Offer[]>(`/offers/${id}/nearby`, { signal }),
+        api.get<Review[]>(`/comments/${id}`, { signal }),
+      ]);
+      return { offer, nearbyOffers, reviews };
+    } catch (error) {
+      return rejectWithValue(isAxiosError(error) && error.response?.status === 404 ? 'not-found' : 'network');
+    }
+  },
+);
+
+export const postReview = createAsyncThunk<Review, { id: string; review: ReviewFormData }, { extra: AxiosInstance }>(
+  'offer/postReview',
+  async ({ id, review }, { extra: api }) => {
+    const { data } = await api.post<Review>(`/comments/${id}`, review);
+    return data;
   },
 );
