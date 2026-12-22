@@ -25,7 +25,7 @@ function LoginPage(): JSX.Element {
     return <Spinner />;
   }
 
-  const handleSubmit = async () => {
+  const handleFormSubmit = async () => {
     setIsSubmitting(true);
     setHasError(false);
     try {
@@ -47,7 +47,7 @@ function LoginPage(): JSX.Element {
             <h1 className="login__title">Sign in</h1>
             <form className="login__form form" onSubmit={(event) => {
               event.preventDefault();
-              void handleSubmit();
+              void handleFormSubmit();
             }}
             >
               <div className="login__input-wrapper form__input-wrapper">

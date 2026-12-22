@@ -3,7 +3,19 @@ export enum AppRoute {
   Login = '/login',
   Favorites = '/favorites',
   Offer = '/offer/:id',
+  NotFound = '/404',
 }
+
+export enum ApiRoute {
+  Offers = '/offers',
+  Favorites = '/favorite',
+  Login = '/login',
+  Logout = '/logout',
+  Comments = '/comments',
+}
+
+export const MAX_RATING = 5;
+export const FULL_PERCENT = 100;
 
 export const CITIES = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'] as const;
 

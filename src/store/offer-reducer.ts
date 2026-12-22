@@ -1,21 +1,22 @@
 import { createReducer } from '@reduxjs/toolkit';
+import { OfferError } from '../types/offer';
 import { fetchOffer, OfferData, postReview, toggleFavorite } from './api-actions';
 
 type OfferState = {
   offerData: OfferData | null;
   offerId: string | null;
   offerRequestId: string | null;
-  offerError: 'not-found' | 'network' | null;
+  offerError: OfferError | null;
 };
 
-const initialState: OfferState = {
+const INITIAL_STATE: OfferState = {
   offerData: null,
   offerId: null,
   offerRequestId: null,
   offerError: null,
 };
 
-export const offerReducer = createReducer(initialState, (builder) => {
+export const offerReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(fetchOffer.pending, (state, action) => {
       state.offerData = null;
@@ -33,7 +34,7 @@ export const offerReducer = createReducer(initialState, (builder) => {
       if (state.offerRequestId === action.meta.requestId) {
         state.offerRequestId = null;
         if (!action.meta.aborted) {
-          state.offerError = action.payload ?? 'network';
+          state.offerError = action.payload ?? OfferError.Network;
         }
       }
     })

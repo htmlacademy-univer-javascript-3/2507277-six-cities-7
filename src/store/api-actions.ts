@@ -1,17 +1,19 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosInstance, isAxiosError } from 'axios';
-import { AuthorizationStatus } from '../const';
+import { StatusCodes } from 'http-status-codes';
+import { ApiRoute, AuthorizationStatus } from '../const';
 import { dropToken, saveToken } from '../services/token';
-import { Offer, OfferDetails } from '../types/offer';
+import { Offer, OfferDetails, OfferError } from '../types/offer';
 import { Review, ReviewFormData } from '../types/review';
 import { AuthData, AuthInfo, User } from '../types/user';
 import { requireAuthorization } from './action';
 import type { RootState } from './index';
+import { selectFavoritesLoading, selectPendingFavoriteIds } from './selectors';
 
 export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
   'offers/fetch',
   async (_arg, { extra: api }) => {
-    const { data } = await api.get<Offer[]>('/offers');
+    const { data } = await api.get<Offer[]>(ApiRoute.Offers);
     return data;
   },
 );
@@ -19,13 +21,13 @@ export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstanc
 export const fetchFavorites = createAsyncThunk<Offer[], void, { extra: AxiosInstance; state: RootState }>(
   'favorites/fetch',
   async (_arg, { extra: api }) => {
-    const { data } = await api.get<Offer[]>('/favorite');
+    const { data } = await api.get<Offer[]>(ApiRoute.Favorites);
     return data;
   },
   {
     condition: (_arg, { getState }) => {
-      const { isLoading, pendingIds } = getState().favorites;
-      return !isLoading && pendingIds.length === 0;
+      const state = getState();
+      return !selectFavoritesLoading(state) && selectPendingFavoriteIds(state).length === 0;
     },
   },
 );
@@ -34,7 +36,7 @@ export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance; st
   'user/checkAuth',
   async (_arg, { dispatch, extra: api }) => {
     try {
-      const { data } = await api.get<AuthInfo>('/login');
+      const { data } = await api.get<AuthInfo>(ApiRoute.Login);
       const { token, ...user } = data;
       if (token) {
         saveToken(token);
@@ -43,7 +45,7 @@ export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance; st
       void dispatch(fetchFavorites());
       return user;
     } catch (error) {
-      if (isAxiosError(error) && error.response?.status === 401) {
+      if (isAxiosError(error) && error.response?.status === StatusCodes.UNAUTHORIZED) {
         dropToken();
       }
       dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
@@ -55,7 +57,7 @@ export const checkAuth = createAsyncThunk<User, void, { extra: AxiosInstance; st
 export const login = createAsyncThunk<User, AuthData, { extra: AxiosInstance; state: RootState }>(
   'user/login',
   async (authData, { dispatch, extra: api }) => {
-    const { data } = await api.post<AuthInfo>('/login', authData);
+    const { data } = await api.post<AuthInfo>(ApiRoute.Login, authData);
     const { token, ...user } = data;
     saveToken(token);
     dispatch(requireAuthorization(AuthorizationStatus.Auth));
@@ -68,7 +70,7 @@ export const login = createAsyncThunk<User, AuthData, { extra: AxiosInstance; st
 export const logout = createAsyncThunk<void, void, { extra: AxiosInstance }>(
   'user/logout',
   async (_arg, { dispatch, extra: api }) => {
-    await api.delete('/logout');
+    await api.delete(ApiRoute.Logout);
     dropToken();
     dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
     void dispatch(fetchOffers());
@@ -81,18 +83,18 @@ export type OfferData = {
   nearbyOffers: Offer[];
 };
 
-export const fetchOffer = createAsyncThunk<OfferData, string, { extra: AxiosInstance; rejectValue: 'not-found' | 'network' }>(
+export const fetchOffer = createAsyncThunk<OfferData, string, { extra: AxiosInstance; rejectValue: OfferError }>(
   'offer/fetch',
   async (id, { extra: api, signal, rejectWithValue }) => {
     try {
-      const { data: offer } = await api.get<OfferDetails>(`/offers/${id}`, { signal });
+      const { data: offer } = await api.get<OfferDetails>(`${ApiRoute.Offers}/${id}`, { signal });
       const [{ data: nearbyOffers }, { data: reviews }] = await Promise.all([
-        api.get<Offer[]>(`/offers/${id}/nearby`, { signal }),
-        api.get<Review[]>(`/comments/${id}`, { signal }),
+        api.get<Offer[]>(`${ApiRoute.Offers}/${id}/nearby`, { signal }),
+        api.get<Review[]>(`${ApiRoute.Comments}/${id}`, { signal }),
       ]);
       return { offer, nearbyOffers, reviews };
     } catch (error) {
-      return rejectWithValue(isAxiosError(error) && error.response?.status === 404 ? 'not-found' : 'network');
+      return rejectWithValue(isAxiosError(error) && error.response?.status === StatusCodes.NOT_FOUND ? OfferError.NotFound : OfferError.Network);
     }
   },
 );
@@ -100,7 +102,7 @@ export const fetchOffer = createAsyncThunk<OfferData, string, { extra: AxiosInst
 export const postReview = createAsyncThunk<Review, { id: string; review: ReviewFormData }, { extra: AxiosInstance }>(
   'offer/postReview',
   async ({ id, review }, { extra: api }) => {
-    const { data } = await api.post<Review>(`/comments/${id}`, review);
+    const { data } = await api.post<Review>(`${ApiRoute.Comments}/${id}`, review);
     return data;
   },
 );
@@ -108,13 +110,13 @@ export const postReview = createAsyncThunk<Review, { id: string; review: ReviewF
 export const toggleFavorite = createAsyncThunk<Offer, { id: string; isFavorite: boolean }, { extra: AxiosInstance; state: RootState }>(
   'favorites/toggle',
   async ({ id, isFavorite }, { extra: api }) => {
-    const { data } = await api.post<Offer>(`/favorite/${id}/${Number(isFavorite)}`);
+    const { data } = await api.post<Offer>(`${ApiRoute.Favorites}/${id}/${Number(isFavorite)}`);
     return data;
   },
   {
     condition: ({ id }, { getState }) => {
-      const { isLoading, pendingIds } = getState().favorites;
-      return !isLoading && !pendingIds.includes(id);
+      const state = getState();
+      return !selectFavoritesLoading(state) && !selectPendingFavoriteIds(state).includes(id);
     },
   },
 );

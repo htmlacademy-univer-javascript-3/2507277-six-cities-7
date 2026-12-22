@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AuthorizationStatus } from '../const';
 import { makeOffer, makeOfferDetails, makeReview, user } from '../test-utils/fixtures';
-import { changeCity, requireAuthorization, setOffers } from './action';
+import { changeCity, requireAuthorization } from './action';
 import { checkAuth, fetchFavorites, fetchOffer, fetchOffers, login, postReview, toggleFavorite } from './api-actions';
 import { offersReducer } from './offers-reducer';
 import { userReducer } from './user-reducer';
@@ -18,7 +18,7 @@ describe('offers reducer', () => {
     const state = offersReducer(undefined, init);
     expect(state.city).toBe('Paris');
     expect(offersReducer(state, changeCity('Amsterdam')).city).toBe('Amsterdam');
-    expect(offersReducer(state, setOffers([offer])).offers).toEqual([offer]);
+    expect(offersReducer(state, fetchOffers.fulfilled([offer], 'request', undefined)).offers).toEqual([offer]);
   });
 
   it('handles loading, success and failure', () => {
@@ -32,7 +32,7 @@ describe('offers reducer', () => {
   });
 
   it('updates favorite status in main offers', () => {
-    const state = offersReducer(undefined, setOffers([offer]));
+    const state = offersReducer(undefined, fetchOffers.fulfilled([offer], 'request', undefined));
     const updated = { ...offer, isFavorite: true };
     expect(offersReducer(state, toggleFavorite.fulfilled(updated, 'request', { id: offer.id, isFavorite: true })).offers).toEqual([updated]);
   });

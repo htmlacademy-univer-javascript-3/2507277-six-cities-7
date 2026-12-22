@@ -12,7 +12,7 @@ type FavoritesState = {
   pendingIds: string[];
 };
 
-const initialState: FavoritesState = {
+const INITIAL_STATE: FavoritesState = {
   offers: [],
   isLoading: false,
   hasError: false,
@@ -20,11 +20,11 @@ const initialState: FavoritesState = {
   pendingIds: [],
 };
 
-export const favoritesReducer = createReducer(initialState, (builder) => {
+export const favoritesReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(requireAuthorization, (_state, action) => {
       if (action.payload !== AuthorizationStatus.Auth) {
-        return initialState;
+        return INITIAL_STATE;
       }
     })
     .addCase(fetchFavorites.pending, (state, action) => {

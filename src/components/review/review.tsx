@@ -1,4 +1,5 @@
 import { Review as ReviewData } from '../../types/review';
+import { FULL_PERCENT, MAX_RATING } from '../../const';
 
 type ReviewProps = {
   review: ReviewData;
@@ -22,7 +23,7 @@ function Review({ review }: ReviewProps): JSX.Element {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{ width: `${Math.round(review.rating) * 20}%` }}></span>
+            <span style={{ width: `${Math.round(review.rating) * FULL_PERCENT / MAX_RATING}%` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

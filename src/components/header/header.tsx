@@ -18,7 +18,7 @@ const Header = memo(({ showNavigation = true }: HeaderProps): JSX.Element => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
 
-  const handleLogout = async () => {
+  const handleLogoutClick = async () => {
     setIsLoggingOut(true);
     setLogoutError(false);
     try {
@@ -57,7 +57,7 @@ const Header = memo(({ showNavigation = true }: HeaderProps): JSX.Element => {
                 </li>
                 {isAuthorized && (
                   <li className="header__nav-item">
-                    <button className="header__nav-link button" type="button" disabled={isLoggingOut} onClick={() => void handleLogout()}>
+                    <button className="header__nav-link button" type="button" disabled={isLoggingOut} onClick={() => void handleLogoutClick()}>
                       <span className="header__signout">Sign out</span>
                     </button>
                   </li>

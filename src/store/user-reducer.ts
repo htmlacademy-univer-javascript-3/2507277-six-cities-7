@@ -9,12 +9,12 @@ type UserState = {
   user: User | null;
 };
 
-const initialState: UserState = {
+const INITIAL_STATE: UserState = {
   authorizationStatus: AuthorizationStatus.Unknown,
   user: null,
 };
 
-export const userReducer = createReducer(initialState, (builder) => {
+export const userReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(requireAuthorization, (state, action) => {
       state.authorizationStatus = action.payload;
