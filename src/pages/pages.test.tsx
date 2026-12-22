@@ -15,7 +15,7 @@ describe('favorite page', () => {
     const api = axios.create();
     const mock = new MockAdapter(api);
     const offer = makeOffer({ isFavorite: true });
-    mock.onGet('/favorite').replyOnce(200, [offer]).onGet('/favorite').reply(200, []);
+    mock.onGet('/favorite').reply(200, [offer]);
     mock.onPost(`/favorite/${offer.id}/0`).reply(200, { ...offer, isFavorite: false });
     const store = makeTestStore(api);
     store.dispatch(requireAuthorization(AuthorizationStatus.Auth));
@@ -24,7 +24,7 @@ describe('favorite page', () => {
     expect(screen.getByRole('heading', { name: offer.title })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'In bookmarks' }));
     await waitFor(() => {
-      expect(mock.history.get).toHaveLength(2);
+      expect(mock.history.get).toHaveLength(1);
       expect(store.getState().favorites.isLoading).toBe(false);
       expect(screen.getByText('Nothing yet saved.')).toBeInTheDocument();
     });

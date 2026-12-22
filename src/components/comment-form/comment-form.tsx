@@ -69,7 +69,6 @@ function CommentForm({ offerId }: { offerId: string }): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={comment}
-        maxLength={300}
         disabled={isSubmitting}
         onChange={(event) => {
           const { value } = event.target;

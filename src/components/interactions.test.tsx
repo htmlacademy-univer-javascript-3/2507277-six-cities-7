@@ -65,7 +65,7 @@ describe('component interactions', () => {
     fireEvent.click(screen.getByText(SortType.PriceAscending));
     expect(screen.getAllByRole('article')[0]).toHaveTextContent('Budget place');
     fireEvent.click(screen.getByRole('link', { name: 'Cologne' }));
-    expect(screen.getByText('1 places to stay in Cologne')).toBeInTheDocument();
+    expect(screen.getByText('1 place to stay in Cologne')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(1);
     fireEvent.click(screen.getByRole('link', { name: 'Brussels' }));
     expect(screen.getByText('No places to stay available')).toBeInTheDocument();
@@ -105,6 +105,8 @@ describe('component interactions', () => {
     const submit = screen.getByRole('button', { name: 'Submit' });
     fireEvent.click(screen.getAllByRole('radio')[0]);
     fireEvent.change(textbox, { target: { value: 'Too short' } });
+    expect(submit).toBeDisabled();
+    fireEvent.change(textbox, { target: { value: 'a'.repeat(301) } });
     expect(submit).toBeDisabled();
     fireEvent.change(textbox, { target: { value: comment } });
     expect(submit).toBeEnabled();
@@ -185,7 +187,6 @@ describe('component interactions', () => {
     const offer = makeOffer();
     mock.onPost(`/favorite/${offer.id}/1`).reply(200, { ...offer, isFavorite: true });
     mock.onPost(`/favorite/${offer.id}/0`).reply(200, offer);
-    mock.onGet('/favorite').replyOnce(200, [{ ...offer, isFavorite: true }]).onGet('/favorite').reply(200, []);
     const store = makeTestStore(api);
     store.dispatch(requireAuthorization(AuthorizationStatus.Auth));
     store.dispatch(checkAuth.fulfilled(user, 'check', undefined));

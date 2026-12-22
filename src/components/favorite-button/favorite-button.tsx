@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { AppDispatch, RootState } from '../../store';
-import { fetchFavorites, toggleFavorite } from '../../store/api-actions';
+import { toggleFavorite } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectFavoritesLoading, selectPendingFavoriteIds } from '../../store/selectors';
 
 type FavoriteButtonProps = {
@@ -31,7 +31,6 @@ function FavoriteButton({ id, isFavorite, variant = 'card' }: FavoriteButtonProp
     setHasError(false);
     try {
       await dispatch(toggleFavorite({ id, isFavorite: !isFavorite })).unwrap();
-      void dispatch(fetchFavorites());
     } catch {
       setHasError(true);
     }
